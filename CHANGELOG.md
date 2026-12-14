@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 — 2026-12-14
 
 - Renamed the primary workflow to Mynt and added `$mynt`, `$mynt-help` and
   `$mynt-setup`. See [migration](MIGRATION.md) for the new entry points.

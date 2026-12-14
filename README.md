@@ -14,10 +14,14 @@ See [contribution policy](CONTRIBUTING.md) and [private security reporting](SECU
 
 ## Install
 
-Use a trusted checkout of this version, a signed-in Codex CLI with plugin
-support, and Node 24.2+ on macOS or Linux. From the checkout, run
+Use a signed-in Codex CLI with plugin support and Node 24.2+ on macOS or
+Linux. If upgrading, follow [migration](MIGRATION.md) first. For a fresh
+install, clone the release or use the extracted archive and skip the first
+two commands.
 
 ```sh
+git clone --branch v0.2.0 --depth 1 https://github.com/myntchoc/mynt-stack.git mynt-stack-0.2.0
+cd mynt-stack-0.2.0
 codex plugin marketplace add "$PWD"
 codex plugin add mynt-stack@mynt
 node scripts/shortcuts.ts install
