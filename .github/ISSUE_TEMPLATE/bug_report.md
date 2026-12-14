@@ -16,5 +16,5 @@ Include the shortest safe example, the skill or command, and the failing check.
 
 ## Environment
 
-Include the mynt-stack version or commit, installation method, operating system,
+Include the Mynt version or commit, installation method, operating system,
 Codex CLI version and, if relevant, Node and Orca versions.

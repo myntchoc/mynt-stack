@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 — 2026-12-14
+
+- Renamed the primary workflow to Mynt and added `$mynt`, `$mynt-help` and
+  `$mynt-setup`. See [migration](MIGRATION.md) for the new entry points.
+- Updated the launcher, agent brief, playbooks and examples. The repository
+  and marketplace identifiers remain stable.
+
 ## 0.1.0 — 2026-12-14
 
 The first public release packages 60 explicitly invoked skills and

@@ -68,7 +68,7 @@ test("explicit workflows carry scope, portable names and actual playbooks", () =
     for (const [, link] of body.matchAll(/\]\((\.\.?\/[^)#]+)(?:#[^)]*)?\)/g))
       assert.ok(existsSync(join(skills, name, link)), name + " " + link);
   }
-  const mode = read(join(skills, "poteto-mode/SKILL.md"));
+  const mode = read(join(skills, "mynt/SKILL.md"));
   assert.match(mode, /Inherit the active model/);
   assert.match(
     mode,
@@ -78,14 +78,14 @@ test("explicit workflows carry scope, portable names and actual playbooks", () =
   const playbooks = mode.trim().split("\n").at(-1)!.slice(0, -1).split(", ");
   for (const title of playbooks) {
     const file = title.toLowerCase().replaceAll(" ", "-") + ".md";
-    assert.ok(existsSync(join(skills, "poteto-mode/playbooks", file)), file);
+    assert.ok(existsSync(join(skills, "mynt/playbooks", file)), file);
   }
   assert.match(
-    read(join(skills, "poteto-mode/playbooks/bug-fix.md")),
+    read(join(skills, "mynt/playbooks/bug-fix.md")),
     /Reproduce it yourself[\s\S]+Verify on the same surface/,
   );
   assert.match(
-    read(join(skills, "poteto-mode/playbooks/worktree-cleanup.md")),
+    read(join(skills, "mynt/playbooks/worktree-cleanup.md")),
     /explicit approval/,
   );
 });

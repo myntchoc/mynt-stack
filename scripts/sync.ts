@@ -88,7 +88,7 @@ function build(sha: string) {
   const root = join(out, "skills");
   renameSync(
     join(out, "agents/poteto-agent.md"),
-    join(root, "poteto-mode/poteto-agent.md"),
+    join(root, "poteto-mode/mynt-agent.md"),
   );
   renameSync(
     join(out, "agents/comment-sicko.md"),
@@ -101,6 +101,17 @@ function build(sha: string) {
   );
   rmSync(join(out, "agents"), { recursive: true });
   rmSync(join(root, "poteto-mode/scripts/worktree-audit.sh"));
+  for (const [source, name] of Object.entries({
+    "poteto-mode": "mynt",
+    "poteto-help": "mynt-help",
+    "setup-pstack": "mynt-setup",
+  })) {
+    assert(
+      !existsSync(join(root, name)),
+      "Review upstream skill name collision",
+    );
+    renameSync(join(root, source), join(root, name));
+  }
   const names = readdirSync(root).sort();
   for (const file of readdirSync(root, { recursive: true, encoding: "utf8" })) {
     if (!file.endsWith(".md")) continue;

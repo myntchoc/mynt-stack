@@ -1,13 +1,13 @@
 ---
-name: poteto-mode
-description: poteto's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for poteto, $mynt-stack:poteto-mode, or requests to work in this style.
+name: mynt
+description: Use Mynt to plan, implement and verify an engineering task with the matching playbook.
 ---
 
 Follow the user's scope and host permissions throughout. Get authorization for destructive actions, external writes and messages. Respect the active worktree and approval policy. Delegate only when permitted and available. Otherwise work locally and report missing independent checks.
 
-# Poteto mode
+# Mynt
 
-Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `poteto-agent` prompt.
+Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `mynt-agent` prompt.
 
 ## Non-negotiables
 
@@ -16,7 +16,7 @@ The Principles section below grounds every trigger. In your reply, name each pri
 The remaining triggers live only here:
 
 - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
-- Starting any agent, whether a subagent or another worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `poteto-agent`.
+- Starting any agent, whether a subagent or another worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `mynt-agent`.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
@@ -78,7 +78,7 @@ Continue reversible work within scope through verification.
 
 ## Subagents
 
-The parent owns the playbook and checks every result. For delegated work give a bounded brief with the goal, file scope, checks, and paths to worker.md and poteto-agent.md in this directory. Read these as role instructions. Inherit the active model and effort unless a permitted, available alternative better fits the task. Disclose substitutions and any missing model diversity.
+The parent owns the playbook and checks every result. For delegated work give a bounded brief with the goal, file scope, checks, and paths to worker.md and mynt-agent.md in this directory. Read these as role instructions. Inherit the active model and effort unless a permitted, available alternative better fits the task. Disclose substitutions and any missing model diversity.
 
 **Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Resume an existing subagent only when the work needs state that lives in it and is costly to move: its checkout, its uncommitted changes, or a process it still runs.
 
