@@ -89,14 +89,17 @@ export function resolveModel(models: Model[], request: Request) {
 
 export type Selection = { model: string; effort?: string };
 export type Tokens = { input: number; cached: number; output: number };
-export function estimate(model: string, tokens: Tokens) {
-  const api = catalog.api;
-  const { input, cached, output } = tokens;
+export function validateUsage({ input, cached, output }: Tokens) {
   if (
     ![input, cached, output].every((n) => Number.isSafeInteger(n) && n >= 0) ||
     cached > input
   )
     throw new RuntimeError("CONFIG_INVALID", "Invalid usage totals");
+}
+export function estimate(model: string, tokens: Tokens) {
+  validateUsage(tokens);
+  const api = catalog.api;
+  const { input, cached, output } = tokens;
   if (!Object.hasOwn(api.models, model)) return null;
   const price = api.models[model as keyof typeof api.models].usdPerMillion;
   const rate =

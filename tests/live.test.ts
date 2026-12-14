@@ -28,6 +28,43 @@ test("Codex uses the last answer and requires a completed turn", () => {
   );
 });
 
+test("live grading keeps answers and usage within the final turn", () => {
+  const start = { type: "turn.started" };
+  const answer = {
+    type: "item.completed",
+    item: { type: "agent_message", text: "A" },
+  };
+  const done = {
+    type: "turn.completed",
+    usage: { input_tokens: 4, output_tokens: 1 },
+  };
+  const parse = (...events: object[]) =>
+    parseTurn(
+      [start, answer, done, start, ...events]
+        .map((e) => JSON.stringify(e))
+        .join("\n \n"),
+    );
+  assert.deepEqual(parse(done, { type: "usage.info" }), {
+    text: "",
+    usage: { input: 4, cached: 0, output: 1 },
+  });
+  assert.throws(() => parse(answer), /session lost/);
+  assert.throws(
+    () =>
+      parse(
+        { type: "turn.failed", error: { message: "busy" } },
+        { type: "usage.info" },
+      ),
+    /busy/,
+  );
+  for (const cached_input_tokens of [5, -1, 0.5, null, "1"]) {
+    assert.throws(
+      () => parse({ ...done, usage: { ...done.usage, cached_input_tokens } }),
+      { code: "CONFIG_INVALID" },
+    );
+  }
+});
+
 test("live gate, exact count, usage, grade and errors with a simulated API", async (t) => {
   const previous = process.env;
   process.env = { ...previous, OPENAI_API_KEY: "test-only", MYNT_LIVE: "0" };

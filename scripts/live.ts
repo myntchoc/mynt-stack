@@ -2,7 +2,12 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { estimate, type Selection, type Tokens } from "../src/models.ts";
+import {
+  estimate,
+  validateUsage,
+  type Selection,
+  type Tokens,
+} from "../src/models.ts";
 import { normalize, RuntimeError } from "../src/errors.ts";
 import catalog from "../src/catalog.json" with { type: "json" };
 import tasks from "../tests/tasks.json" with { type: "json" };
@@ -18,25 +23,42 @@ type Completion = {
 };
 
 export function parseTurn(stream: string) {
-  const events = stream
-    .trim()
-    .split("\n")
-    .map((line) => JSON.parse(line));
-  const turn = events.at(-1);
+  let text = "";
+  let turn;
+  for (const line of stream.split("\n")) {
+    if (!line.trim()) continue;
+    const event = JSON.parse(line);
+    switch (event.type) {
+      case "turn.started":
+        text = "";
+        turn = undefined;
+        break;
+      case "item.completed":
+        if (event.item?.type === "agent_message") {
+          text = event.item.text ?? "";
+          turn = undefined;
+        }
+        break;
+      case "turn.completed":
+      case "turn.failed":
+      case "error":
+        if (turn) text = "";
+        turn = event;
+        break;
+    }
+  }
   if (turn?.type !== "turn.completed")
     throw new Error(
       turn?.error?.message ?? turn?.message ?? "Codex session lost",
     );
-  const answer = events.findLast(
-    (event) =>
-      event.type === "item.completed" && event.item.type === "agent_message",
-  );
-  const usage = {
-    input: turn.usage.input_tokens,
-    cached: turn.usage.cached_input_tokens,
-    output: turn.usage.output_tokens,
-  };
-  return { text: answer?.item.text ?? "", usage };
+  const {
+    input_tokens: input,
+    cached_input_tokens: cached = 0,
+    output_tokens: output,
+  } = turn.usage ?? {};
+  const usage = { input, cached, output };
+  validateUsage(usage);
+  return { text, usage };
 }
 
 function runCodex({ model, effort }: Selection, input: string) {

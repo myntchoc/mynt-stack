@@ -19,6 +19,7 @@ import {
   renderInstructions,
 } from "../src/adapter.ts";
 import { normalize } from "../src/errors.ts";
+import { discover } from "../src/server.ts";
 import { capabilities, estimate, resolveModel } from "../src/models.ts";
 import catalog from "../src/catalog.json" with { type: "json" };
 
@@ -186,6 +187,39 @@ test("normal entry point negotiates the app server, checks the plugin and invoke
     call.args,
     launchArgs({ model: "future", effort: "medium" }, false, prompt),
   );
+});
+
+test("model discovery rejects malformed pages and stops before repeating a cursor", async (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), "mynt-pages-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  writeFileSync(
+    join(cwd, "codex"),
+    `#!/usr/bin/env node
+const pages = JSON.parse(process.env.PAGES)
+require("node:readline").createInterface({input:process.stdin}).on("line", line => {
+  const {id,method}=JSON.parse(line)
+  if (!id) return
+  const result=method==="initialize" ? {} : pages.shift() ?? {data:["unexpected request"]}
+  console.log(JSON.stringify({id,result}))
+})`,
+    { mode: 0o755 },
+  );
+  const list = (pages: object[]) =>
+    discover("model/list", cwd, {
+      ...process.env,
+      PATH: cwd + ":" + process.env.PATH,
+      PAGES: JSON.stringify(pages),
+    });
+  const page = (nextCursor: unknown) => ({ data: [], nextCursor });
+  for (const pages of [
+    [page("one"), page("two"), page("one")],
+    [page(" ")],
+    [page(false)],
+    [{ data: {} }],
+  ]) {
+    await assert.rejects(list(pages), { code: "CONFIG_INVALID" });
+  }
+  assert.deepEqual(await list([page("x"), { data: [1] }]), [1]);
 });
 
 test("diagnostics retain native errors", () => {

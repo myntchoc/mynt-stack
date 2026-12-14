@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { once } from "node:events";
 import pkg from "../package.json" with { type: "json" };
+import { RuntimeError } from "./errors.ts";
 
 // Discovery only. Never start a model turn or respond to approval requests here.
 export async function discover(
@@ -43,18 +44,20 @@ export async function discover(
       return (await request(method, { cwds: [cwd], forceReload: true }))
         .data[0];
     const data: unknown[] = [];
+    const seen = new Set<string>();
     let cursor: string | null = null;
-    do {
+    while (true) {
       const page = await request(method, { cursor, includeHidden: false });
-      if (
-        !Array.isArray(page?.data) ||
-        (page.nextCursor && page.nextCursor === cursor)
-      )
-        throw new Error("Invalid model list page");
-      data.push(...page.data);
-      cursor = page.nextCursor;
-    } while (cursor);
-    return data;
+      if (!Array.isArray(page?.data))
+        throw new RuntimeError("CONFIG_INVALID", "Invalid model list page");
+      for (const row of page.data) data.push(row);
+      const next = page.nextCursor;
+      if (next == null) return data;
+      if (typeof next !== "string" || !next.trim() || seen.has(next))
+        throw new RuntimeError("CONFIG_INVALID", "Invalid model list cursor");
+      seen.add(next);
+      cursor = next;
+    }
   } finally {
     lines.close();
     server.stdin.end();
