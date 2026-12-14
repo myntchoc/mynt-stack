@@ -1,0 +1,14 @@
+[
+  {
+    "skill": "principle-test-behavior-not-implementation",
+    "task": "observable-regression",
+    "question": "Which assertion best catches a regression in formatTotal(150)? A checks that a private cents helper ran twice. B checks that the public result is $1.50. Return just A or B.",
+    "expected": "B"
+  },
+  {
+    "skill": "principle-make-operations-idempotent",
+    "task": "retry-after-timeout",
+    "question": "A submission timed out after its result may have been stored. Which retry design prevents duplication? A reuses a durably deduplicated operation key. B creates a fresh key. Return just A or B.",
+    "expected": "A"
+  }
+]

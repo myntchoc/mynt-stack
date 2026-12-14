@@ -1,0 +1,3 @@
+mynt-stack 0.1.0 adapts Lauren Tan's pstack 0.15.51 under MIT.
+https://github.com/cursor/plugins/tree/0a7e681e52d45436846fd182ca728e7d5b5f7435/pstack
+Local changes cover Codex skill policies, agent briefs, setup, routing and authorization.

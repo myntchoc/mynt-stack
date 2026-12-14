@@ -1,0 +1,44 @@
+{
+  "asOf": "2026-12-14",
+  "profiles": {
+    "routine": { "model": "gpt-6.2-sol", "effort": "medium" },
+    "complex": { "model": "gpt-6.3-astra", "effort": "high" }
+  },
+  "api": {
+    "context": 1050000,
+    "maxInput": 922000,
+    "maxOutput": 128000,
+    "longThreshold": 272000,
+    "longMultiplier": { "input": 2, "cached": 2, "output": 1.5 },
+    "rateLimits": {
+      "build": { "rpm": 5000, "tpm": 1000000 },
+      "launch": { "rpm": 10000, "tpm": 4000000 },
+      "grow": { "rpm": 15000, "tpm": 40000000 }
+    },
+    "shared": [
+      "shell",
+      "applyPatch",
+      "functionCalling",
+      "mcp",
+      "skills",
+      "computerUse",
+      "webSearch",
+      "fileSearch",
+      "subagents",
+      "image",
+      "structuredOutput"
+    ],
+    "models": {
+      "gpt-6.2-sol": {
+        "extra": [],
+        "tiers": ["standard", "batch", "fast", "ultrafast"],
+        "usdPerMillion": { "input": 2, "cached": 0.1, "output": 10 }
+      },
+      "gpt-6.3-astra": {
+        "extra": ["audio", "videoTool", "persistentReasoning"],
+        "tiers": ["standard", "batch", "fast"],
+        "usdPerMillion": { "input": 8, "cached": 0.4, "output": 40 }
+      }
+    }
+  }
+}

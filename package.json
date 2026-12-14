@@ -1,0 +1,21 @@
+{
+  "name": "mynt-stack",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.2"
+  },
+  "scripts": {
+    "sync": "node scripts/sync.ts",
+    "check:generated": "node scripts/sync.ts --check",
+    "test": "node --test tests/*.test.ts",
+    "verify": "npm run check:generated && tsc && prettier --check src scripts tests && npm test && node scripts/discovery.ts",
+    "live": "node scripts/live.ts"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "mynt-stack",
+  "version": "0.1.0",
+  "description": "Engineering workflows for Codex and Orca, adapted from Lauren Tan's pstack.",
+  "license": "MIT",
+  "repository": "https://github.com/myntchoc/mynt-stack"
+}
