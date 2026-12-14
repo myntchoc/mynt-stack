@@ -1,4 +1,24 @@
-# Contributing
+# Contribution policy
+
+Mynt Stack is public for reference and reuse under the [MIT license](LICENSE).
+Development is by invitation. Only the owner and invited collaborators may
+open pull requests. Issues, discussions and the wiki are disabled. Report
+vulnerabilities through [private reporting](SECURITY.md).
+
+The owner reviews and merges changes to `main`. Every merge requires an
+up-to-date pull request, a passing `verify` check and resolved review threads.
+For owner-authored changes, the owner authorizes the merge directly because
+GitHub does not allow self-approval.
+
+## Interaction limit renewal
+
+The current collaborator-only interaction limit expires **2027-06-14 at
+08:45:38 UTC**. Before expiry, the owner should renew it for six months in
+[Interaction limits](https://github.com/myntchoc/mynt-stack/settings/interaction_limits)
+and update the date here. If it lapses, public comments and reactions can
+resume. The PR restriction, disabled issue tracker and branch rules persist.
+
+## Invited collaborators
 
 Use a POSIX environment with Git, tar, Node 24.2+ and Codex CLI. The runtime uses Node built-ins. TypeScript and Node types check the adapter contract. Prettier checks formatting outside upstream content. Install the locked development tools with `npm ci`.
 
@@ -6,7 +26,7 @@ Use a POSIX environment with Git, tar, Node 24.2+ and Codex CLI. The runtime use
 
 1. For a bug, include a minimal reproduction, expected behavior and versions.
    For a vulnerability, follow the [security policy](SECURITY.md).
-2. Fork the repository and create a focused branch from `main`. Change the
+2. Create a focused branch from `main`. Change the
    launcher in `src/` or the import rules in `scripts/`. Regenerate plugin
    changes from their source. Add a regression test in `tests/`.
 3. Run `npm test` for a quick offline check, then `npm run verify`. Verification

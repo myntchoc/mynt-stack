@@ -8,6 +8,10 @@ Mynt brings 60 engineering skills and 22 playbooks from Lauren Tan’s
 workflow to reproduce a bug, review a change, or plan a larger task. Each skill
 runs when you select it and uses your session's model and permissions.
 
+**Public reference, invitation-only development.** You can use and adapt the
+code under the MIT license. Only invited collaborators can submit changes.
+See [contribution policy](CONTRIBUTING.md) and [private security reporting](SECURITY.md).
+
 ## Install
 
 Use a trusted checkout of this version, a signed-in Codex CLI with plugin
