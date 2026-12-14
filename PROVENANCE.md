@@ -33,5 +33,18 @@ On 2026-12-14, Node 24.21.0, Codex CLI 0.177.4 and Orca 1.4.309 were
 exercised with adapter contract 1.0.0. Codex installed the local marketplace in
 a temporary home, discovered 60 skills and rendered project instructions.
 Orca reported the same root as Git. Both profile IDs were visible and routing
-was exercised in plan mode. The interactive launch and API responses were
-tested with fixtures. No live generation scores were collected.
+was exercised in plan mode. The interactive launch and direct API responses
+were tested with fixtures.
+
+On 2026-12-14, `MYNT_LIVE=codex npm run live` used [Codex CLI's saved ChatGPT
+login](https://learn.chatgpt.com/docs/non-interactive-mode#authenticate-in-automation).
+The two profiles each passed both exact-answer questions in `tests/tasks.json`.
+The CLI counts include session context. Each question supplied the skill text
+directly and tested comprehension.
+
+| Profile | Task | Result | Input | Cached input | Output |
+| --- | --- | --- | ---: | ---: | ---: |
+| routine | observable-regression | Pass | 17,161 | 11,392 | 5 |
+| routine | retry-after-timeout | Pass | 19,789 | 11,392 | 5 |
+| complex | observable-regression | Pass | 17,918 | 9,472 | 25 |
+| complex | retry-after-timeout | Pass | 17,848 | 9,472 | 27 |

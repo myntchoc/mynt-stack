@@ -14,13 +14,15 @@ The plugin version comes from package.json. Update its lockfile and regenerate f
 ## Model changes
 
 Use `src/catalog.json` and add dated primary evidence to [provenance](PROVENANCE.md).
-Compare each profile with the same fixtures. The default test suite uses
-simulated responses. With an authorized `OPENAI_API_KEY` in the environment,
-`MYNT_LIVE=1 npm run live` runs two billed tasks per profile. Use
-`MYNT_LIVE=1 npm run live -- MODEL_ID EFFORT` for a new model.
-The JSON lines include token counts, API latency including counting, standard
-text cost estimate, exact-answer checks and failure codes. These are small
-workflow comprehension checks. Evaluate repository-level quality separately.
+The default tests simulate model responses. Each live command runs the same two
+workflow comprehension checks per profile. Append `-- MODEL_ID EFFORT` to test
+one model.
+
+- `MYNT_LIVE=codex npm run live` uses your existing ChatGPT sign-in and Codex allowance. Check `codex login status` first. Each run reports CLI token usage, including harness context. The API input count and dollar estimate are null.
+- `MYNT_LIVE=1 npm run live` uses `OPENAI_API_KEY` for billed Responses API calls. It counts inputs separately and estimates standard text costs.
+
+Both paths emit JSON lines with elapsed time, exact-answer checks and failure
+codes. Evaluate repository-level quality separately.
 
 The bundled statechart and PR-watcher tools retain their upstream tests and
 optional toolchains. See their skill instructions before running them.

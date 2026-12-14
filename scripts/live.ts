@@ -1,4 +1,7 @@
-import { readFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { estimate, type Selection, type Tokens } from "../src/models.ts";
 import { normalize, RuntimeError } from "../src/errors.ts";
 import catalog from "../src/catalog.json" with { type: "json" };
@@ -13,6 +16,73 @@ type Completion = {
   };
   output: { content?: { type: string; text?: string }[] }[];
 };
+
+export function parseTurn(stream: string) {
+  const events = stream
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line));
+  const turn = events.at(-1);
+  if (turn?.type !== "turn.completed")
+    throw new Error(
+      turn?.error?.message ?? turn?.message ?? "Codex session lost",
+    );
+  const answer = events.findLast(
+    (event) =>
+      event.type === "item.completed" && event.item.type === "agent_message",
+  );
+  const usage = {
+    input: turn.usage.input_tokens,
+    cached: turn.usage.cached_input_tokens,
+    output: turn.usage.output_tokens,
+  };
+  return { text: answer?.item.text ?? "", usage };
+}
+
+function runCodex({ model, effort }: Selection, input: string) {
+  const env = { ...process.env };
+  delete env.OPENAI_API_KEY;
+  delete env.CODEX_API_KEY;
+  const cwd = mkdtempSync(join(tmpdir(), "mynt-eval-"));
+  try {
+    const login = spawnSync("codex", ["login", "status"], {
+      cwd,
+      env,
+      encoding: "utf8",
+      timeout: 10000,
+    });
+    if (login.error) throw login.error;
+    if (
+      login.status !== 0 ||
+      !/Logged in using ChatGPT/i.test(login.stdout + login.stderr)
+    )
+      throw new RuntimeError("AUTH_REQUIRED", "Sign in to Codex with ChatGPT");
+    const args = [
+      "exec",
+      "--ignore-user-config",
+      "--skip-git-repo-check",
+      "--ephemeral",
+      "--sandbox",
+      "read-only",
+      "--json",
+      "--model",
+      model,
+    ];
+    if (effort)
+      args.push("-c", "model_reasoning_effort=" + JSON.stringify(effort));
+    const stdout = execFileSync("codex", [...args, "-"], {
+      env,
+      cwd,
+      input,
+      encoding: "utf8",
+      timeout: 120000,
+      stdio: "pipe",
+    });
+    return parseTurn(stdout);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+}
 
 async function post<T>(endpoint: string, body: object) {
   const key = process.env.OPENAI_API_KEY;
@@ -52,40 +122,49 @@ export async function evaluate(
   const start = performance.now();
   let success = false;
   let error: string | null = null;
+  const viaCodex = process.env.MYNT_LIVE === "codex";
   try {
-    countedInput = (
-      await post<{ input_tokens: number }>("/input_tokens", request)
-    ).input_tokens;
-    if (
-      typeof countedInput !== "number" ||
-      !Number.isSafeInteger(countedInput) ||
-      countedInput < 1
-    )
-      throw new Error("Invalid token count");
-    const result = await post<Completion>("", {
-      ...request,
-      reasoning: { effort },
-      max_output_tokens: 2048,
-      store: false,
-      service_tier: "default",
-    });
-    const tokens = {
-      input: result.usage.input_tokens,
-      cached: result.usage.input_tokens_details.cached_tokens,
-      output: result.usage.output_tokens,
-    };
-    estimatedStandardUsd = estimate(model, tokens);
-    usage = tokens;
-    const text = result.output
-      .flatMap((item) => item.content ?? [])
-      .filter((item) => item.type === "output_text")
-      .map((item) => item.text)
-      .join("");
-    success = result.status === "completed" && text.trim() === fixture.expected;
+    if (viaCodex) {
+      const result = runCodex({ model, effort }, request.input);
+      usage = result.usage;
+      success = result.text.trim() === fixture.expected;
+    } else {
+      countedInput = (
+        await post<{ input_tokens: number }>("/input_tokens", request)
+      ).input_tokens;
+      if (
+        typeof countedInput !== "number" ||
+        !Number.isSafeInteger(countedInput) ||
+        countedInput < 1
+      )
+        throw new Error("Invalid token count");
+      const result = await post<Completion>("", {
+        ...request,
+        reasoning: { effort },
+        max_output_tokens: 2048,
+        store: false,
+        service_tier: "default",
+      });
+      const tokens = {
+        input: result.usage.input_tokens,
+        cached: result.usage.input_tokens_details.cached_tokens,
+        output: result.usage.output_tokens,
+      };
+      estimatedStandardUsd = estimate(model, tokens);
+      usage = tokens;
+      const text = result.output
+        .flatMap((item) => item.content ?? [])
+        .filter((item) => item.type === "output_text")
+        .map((item) => item.text)
+        .join("");
+      success =
+        result.status === "completed" && text.trim() === fixture.expected;
+    }
   } catch (cause) {
     error = normalize(cause).code;
   }
   return {
+    provider: viaCodex ? "codex" : "api",
     model,
     effort,
     task: fixture.task,
@@ -102,9 +181,12 @@ export async function evaluate(
 }
 if (import.meta.main) {
   const [model, effort = "medium"] = process.argv.slice(2);
-  if (!process.env.OPENAI_API_KEY || process.env.MYNT_LIVE !== "1") {
+  if (
+    process.env.MYNT_LIVE !== "codex" &&
+    (!process.env.OPENAI_API_KEY || process.env.MYNT_LIVE !== "1")
+  ) {
     console.error(
-      "Set MYNT_LIVE=1 and OPENAI_API_KEY for billed API evaluations",
+      "Set MYNT_LIVE=codex for ChatGPT sign-in or MYNT_LIVE=1 and OPENAI_API_KEY for billed API evaluations",
     );
     process.exitCode = 1;
   } else {

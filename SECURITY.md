@@ -18,5 +18,7 @@ and at most 4096 bytes of caller-written text. Review it before sharing.
 
 Verify upstream changes before enabling them. Some optional pstack workflows
 run external tools or fetch toolchains. Inspect their instructions first.
-Live tests send bundled skill text and fixed fixtures to the OpenAI API and
-can incur charges. Keep credentials out of Git, test output and handoffs.
+Live tests send bundled skill text and fixed fixtures to the selected service.
+ChatGPT mode runs ephemeral, read-only Codex sessions in temporary directories
+and removes API key variables from child processes. API mode incurs separate
+charges. Keep credentials out of Git, test output and handoffs.
