@@ -1,4 +1,4 @@
-# mynt-stack
+# Mynt
 
 Respect the user's scope, existing work and approval settings. Verify changes in the active worktree. Ask before destructive operations or external writes outside the task.
 

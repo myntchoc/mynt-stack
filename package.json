@@ -1,7 +1,7 @@
 {
   "name": "mynt-stack",
-  "version": "0.1.0",
-  "description": "Engineering workflows for Codex and Orca, adapted from Lauren Tan's pstack.",
+  "version": "0.2.0",
+  "description": "Mynt engineering workflows for Codex and Orca.",
   "license": "MIT",
   "repository": "https://github.com/myntchoc/mynt-stack",
   "bugs": "https://github.com/myntchoc/mynt-stack/issues",

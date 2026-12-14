@@ -92,7 +92,7 @@ test("prompt and approval defaults keep task text out of CLI flags", () => {
   const task = "--dangerously-bypass-approvals-and-sandbox";
   const context = { root: process.cwd(), orca: true };
   const prompt = renderInstructions(context, task);
-  assert.match(prompt, /^\$mynt-stack:poteto-mode\nStay in this Orca worktree/);
+  assert.match(prompt, /^\$mynt\nStay in this Orca worktree/);
   assert.ok(prompt.endsWith(task));
   const args = launchArgs(routine, false, prompt);
   assert.deepEqual(args.slice(0, 4), [
@@ -156,7 +156,7 @@ test("normal entry point negotiates the app server, checks the plugin and invoke
      if(!id)return
      let result={}
      if(method==="model/list")result=params.cursor?{data:[{model:"future",inputModalities:["text"],defaultReasoningEffort:"medium",supportedReasoningEfforts:[{reasoningEffort:"medium"}]}]}:{data:[],nextCursor:"page2"}
-     if(method==="skills/list")result={data:[{skills:[{name:"mynt-stack:poteto-mode",enabled:true,path:"/plugin/skills/poteto-mode/SKILL.md"}]}]}
+     if(method==="skills/list")result={data:[{skills:[{name:"mynt",enabled:true,path:"/plugin/skills/mynt/SKILL.md"}]}]}
      console.log(JSON.stringify({id,result}))
    })
  } else fs.writeFileSync("call.json",JSON.stringify({args,cwd:process.cwd(),home:process.env.CODEX_HOME}))
@@ -181,7 +181,7 @@ test("normal entry point negotiates the app server, checks the plugin and invoke
   assert.equal(call.cwd, dir);
   assert.equal(call.home, dir);
   const prompt =
-    'Read and follow "/plugin/skills/poteto-mode/SKILL.md" for this task.\n' +
+    'Read and follow "/plugin/skills/mynt/SKILL.md" for this task.\n' +
     codex.renderInstructions({ root: dir, orca: false }, "verify");
   assert.deepEqual(
     call.args,

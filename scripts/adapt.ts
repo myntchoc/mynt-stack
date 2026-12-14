@@ -2,15 +2,15 @@ const scope =
   "Follow the user's scope and host permissions throughout. Get authorization for destructive actions, external writes and messages. Respect the active worktree and approval policy. Delegate only when permitted and available. Otherwise work locally and report missing independent checks.";
 
 const setup = `---
-name: setup-pstack
-description: Check mynt-stack discovery and help the user select a Codex model and reasoning level.
+name: mynt-setup
+description: Check Mynt discovery and help the user select a Codex model and reasoning level.
 ---
 
-# Set up mynt-stack
+# Set up Mynt
 
 Confirm the plugin appears in Codex. Ask what work the user expects and whether they have a model preference. Respect explicit pins. Check the active picker with /model or run node src/cli.ts doctor from the mynt-stack checkout. Recommend a visible model and supported effort. The launcher uses the routine or complex profile for new sessions. Interactive users choose in the picker. Report any unavailable choice. Never change global rules or accounts.
 
-Try $poteto-mode on one scoped task with a concrete acceptance check. Look for a project verification skill. If missing, offer $create-verification-skill and, for protocol invariants, $create-formal-verification-skill.`;
+Try $mynt on one scoped task with a concrete acceptance check. Look for a project verification skill. If missing, offer $create-verification-skill and, for protocol invariants, $create-formal-verification-skill.`;
 
 const cleanup = `### Worktree cleanup
 
@@ -18,7 +18,7 @@ Audit disk usage and git worktree list --porcelain. Check branch, merge status, 
 
 const delegates = `## Subagents
 
-The parent owns the playbook and checks every result. For delegated work give a bounded brief with the goal, file scope, checks, and paths to worker.md and poteto-agent.md in this directory. Read these as role instructions. Inherit the active model and effort unless a permitted, available alternative better fits the task. Disclose substitutions and any missing model diversity.
+The parent owns the playbook and checks every result. For delegated work give a bounded brief with the goal, file scope, checks, and paths to worker.md and mynt-agent.md in this directory. Read these as role instructions. Inherit the active model and effort unless a permitted, available alternative better fits the task. Disclose substitutions and any missing model diversity.
 
 `;
 
@@ -26,24 +26,34 @@ const history =
   "Use only explicitly supplied transcripts or authorized history for this workspace. If unavailable, mark the evidence gap and continue with the visible conversation and repository.";
 
 export function adapt(path: string, source: string, skills: string[]) {
-  let body = source;
-  if (path === "setup-pstack/SKILL.md") body = setup;
-  if (path === "poteto-help/SKILL.md") {
+  let body = source
+    .replaceAll("poteto-mode", "mynt")
+    .replaceAll("poteto-help", "mynt-help")
+    .replaceAll("setup-pstack", "mynt-setup")
+    .replaceAll("poteto-agent", "mynt-agent")
+    .replace(/\b(?:poteto|pstack)\b/gi, "Mynt");
+  if (path === "mynt-setup/SKILL.md") body = setup;
+  if (path === "mynt-help/SKILL.md") {
     body =
       `---
-name: poteto-help
-description: Choose a mynt-stack skill or playbook and explain how to use it in Codex.
+name: mynt-help
+description: Choose a Mynt skill or playbook and explain how to use it in Codex.
 ---
 
 # Workflow guide
 
-Identify the user's goal and choose the narrowest matching workflow. Read the sibling SKILL.md before describing it. For setup use $setup-pstack. For a multi-step task use $poteto-mode with a goal and an acceptance check. Select skills from the Codex picker. Explain unavailable tools and give a concrete invocation.
+Identify the user's goal and choose the narrowest matching workflow. Read the sibling SKILL.md before describing it. For setup use $mynt-setup. For a multi-step task use $mynt with a goal and an acceptance check. Select skills from the Codex picker. Explain unavailable tools and give a concrete invocation.
 
 ` + skills.map((name) => `- [$${name}](../${name}/SKILL.md)`).join("\n");
   }
-  if (path === "poteto-mode/playbooks/worktree-cleanup.md") body = cleanup;
-  if (path === "poteto-mode/SKILL.md") {
+  if (path === "mynt/playbooks/worktree-cleanup.md") body = cleanup;
+  if (path === "mynt/SKILL.md") {
     body = body
+      .replace(
+        /^description: .+$/m,
+        "description: Use Mynt to plan, implement and verify an engineering task with the matching playbook.",
+      )
+      .replace("# Mynt mode", "# Mynt")
       .replace(
         /## Autonomy[\s\S]*?(?=\*\*No is an acceptable answer)/,
         "## Autonomy\n\nContinue reversible work within scope through verification.\n\n",
@@ -63,7 +73,7 @@ Identify the user's goal and choose the narrowest matching workflow. Read the si
       )
       .replace(", not Cursor's built-in babysit skill", "");
   }
-  if (path === "poteto-mode/poteto-agent.md") {
+  if (path === "mynt/mynt-agent.md") {
     body = body
       .replace(/^---[\s\S]*?\n---\n+/, "")
       .replace(
@@ -205,7 +215,11 @@ Serve the UI on loopback by default. Authenticate actions and validate input on 
       skills.includes(name) ? lead + "$" + name : match,
     )
     .replace(/\$([a-z][a-z-]+)\b/g, (match, name) =>
-      skills.includes(name) ? "$mynt-stack:" + name : match,
+      ["mynt", "mynt-help", "mynt-setup"].includes(name)
+        ? match
+        : skills.includes(name)
+          ? "$mynt-stack:" + name
+          : match,
     );
   if (path.endsWith("/SKILL.md")) {
     body = body

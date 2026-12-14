@@ -1,32 +1,41 @@
-# mynt-stack
+# Mynt
 
 [![Verify](https://github.com/myntchoc/mynt-stack/actions/workflows/verify.yml/badge.svg)](https://github.com/myntchoc/mynt-stack/actions/workflows/verify.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-mynt-stack brings 60 engineering skills and 22 playbooks from Lauren Tan’s
+Mynt brings 60 engineering skills and 22 playbooks from Lauren Tan’s
 [pstack](UPSTREAM.md) to Codex, including Codex sessions in Orca. Choose a
 workflow to reproduce a bug, review a change, or plan a larger task. Each skill
 runs when you select it and uses your session's model and permissions.
 
 ## Install
 
-Use a signed-in Codex CLI with plugin support. The commands below install from
-the [v0.1.0 release](https://github.com/myntchoc/mynt-stack/releases/tag/v0.1.0)
-into your active Codex home.
+Use a trusted checkout of this version, a signed-in Codex CLI with plugin
+support, and Node 24.2+ on macOS or Linux. From the checkout, run
 
 ```sh
-codex plugin marketplace add myntchoc/mynt-stack --ref v0.1.0
+codex plugin marketplace add "$PWD"
 codex plugin add mynt-stack@mynt
+node scripts/shortcuts.ts install
 ```
 
-Open a **new session** in the repository you want to work on. Select
-`mynt-stack:poteto-help` in the skill picker or try one of these prompts.
+Open a **new session** and try
 
-| Goal | Prompt |
-| --- | --- |
-| Explore workflows | `$mynt-stack:poteto-help Which workflow fits a slow test suite?` |
-| Investigate a bug | `$mynt-stack:poteto-mode Reproduce the failing test, make a minimal fix and rerun it.` |
-| Review a design | `$mynt-stack:architect Review the proposed cache boundary before we implement it.` |
+```text
+$mynt Reproduce the failing test, fix the cause and rerun it.
+```
+
+Use `$mynt-help` to browse workflows and `$mynt-setup` to check the installation
+and choose a model. The three shortcuts link directly to this checkout in
+`$CODEX_HOME/skills` (default `~/.codex/skills`). Keep the checkout available.
+Changes to its workflows take effect through those links. The installer
+refuses to overwrite existing skills.
+
+The marketplace identifier stays `mynt-stack@mynt`. If you skip the shortcut
+step, use `$mynt-stack:mynt`, `$mynt-stack:mynt-help` and
+`$mynt-stack:mynt-setup` in the plugin. Other skills keep their namespace,
+for example `$mynt-stack:architect`. See [migration](MIGRATION.md) if you have
+the older marketplace installed.
 
 In Orca, open the target worktree with Manual permissions and choose Codex with
 the same account home. Use the model picker to change the active model.
@@ -34,24 +43,17 @@ Review [security boundaries](SECURITY.md) before using workflows with
 external tools. The basic plugin needs no separate API key or npm install.
 
 <details>
-<summary>Install from a local checkout, troubleshoot or uninstall</summary>
+<summary>Troubleshoot or uninstall</summary>
 
-From a clone or an extracted source archive, register the checkout instead of
-the Git marketplace. Keep that directory available.
+If a shortcut is missing, check `codex plugin marketplace list` and
+`codex plugin list` in the same environment. Run the shortcut installer
+from this checkout again and start a fresh session.
 
-```sh
-codex plugin marketplace add "$PWD"
-codex plugin add mynt-stack@mynt
-```
-
-If the skill is missing, check `codex plugin marketplace list` and
-`codex plugin list` in the same environment. Check the `mynt-stack:` prefix
-if another pstack version is installed. See [migration](MIGRATION.md).
-
-To uninstall, remove the plugin and, if unused, its marketplace. Restart Codex.
-This repository also enables the plugin in its own trusted project settings.
+To uninstall, run the following from the original checkout. Remove the
+marketplace only if no other plugins use it.
 
 ```sh
+node scripts/shortcuts.ts remove
 codex plugin remove mynt-stack@mynt
 codex plugin marketplace remove mynt
 ```
@@ -60,7 +62,7 @@ codex plugin marketplace remove mynt
 ## Optional launcher
 
 The launcher previews a model choice or starts a new Codex session with
-`poteto-mode`. Use Node 24.2+, Git and a source checkout. Run these examples
+`$mynt`. Use Node 24.2+, Git and a source checkout. Run these examples
 from the checkout, or use an absolute path to `src/cli.ts` from another Git
 repository to work there.
 

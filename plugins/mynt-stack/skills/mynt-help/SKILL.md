@@ -1,13 +1,13 @@
 ---
-name: poteto-help
-description: Choose a mynt-stack skill or playbook and explain how to use it in Codex.
+name: mynt-help
+description: Choose a Mynt skill or playbook and explain how to use it in Codex.
 ---
 
 Follow the user's scope and host permissions throughout. Get authorization for destructive actions, external writes and messages. Respect the active worktree and approval policy. Delegate only when permitted and available. Otherwise work locally and report missing independent checks.
 
 # Workflow guide
 
-Identify the user's goal and choose the narrowest matching workflow. Read the sibling SKILL.md before describing it. For setup use $mynt-stack:setup-pstack. For a multi-step task use $mynt-stack:poteto-mode with a goal and an acceptance check. Select skills from the Codex picker. Explain unavailable tools and give a concrete invocation.
+Identify the user's goal and choose the narrowest matching workflow. Read the sibling SKILL.md before describing it. For setup use $mynt-setup. For a multi-step task use $mynt with a goal and an acceptance check. Select skills from the Codex picker. Explain unavailable tools and give a concrete invocation.
 
 - [$mynt-stack:architect](../architect/SKILL.md)
 - [$mynt-stack:arena](../arena/SKILL.md)
@@ -27,10 +27,11 @@ Identify the user's goal and choose the narrowest matching workflow. Read the si
 - [$mynt-stack:maintain-formal-verification-skill](../maintain-formal-verification-skill/SKILL.md)
 - [$mynt-stack:maintain-verification-skill](../maintain-verification-skill/SKILL.md)
 - [$mynt-stack:make-bot-ui](../make-bot-ui/SKILL.md)
+- [$mynt](../mynt/SKILL.md)
+- [$mynt-help](../mynt-help/SKILL.md)
+- [$mynt-setup](../mynt-setup/SKILL.md)
 - [$mynt-stack:no-comments](../no-comments/SKILL.md)
 - [$mynt-stack:no-prose](../no-prose/SKILL.md)
-- [$mynt-stack:poteto-help](../poteto-help/SKILL.md)
-- [$mynt-stack:poteto-mode](../poteto-mode/SKILL.md)
 - [$mynt-stack:principle-attack-the-premise](../principle-attack-the-premise/SKILL.md)
 - [$mynt-stack:principle-boundary-discipline](../principle-boundary-discipline/SKILL.md)
 - [$mynt-stack:principle-build-the-lever](../principle-build-the-lever/SKILL.md)
@@ -58,7 +59,6 @@ Identify the user's goal and choose the narrowest matching workflow. Read the si
 - [$mynt-stack:recall](../recall/SKILL.md)
 - [$mynt-stack:reflect](../reflect/SKILL.md)
 - [$mynt-stack:reframe](../reframe/SKILL.md)
-- [$mynt-stack:setup-pstack](../setup-pstack/SKILL.md)
 - [$mynt-stack:sharpen](../sharpen/SKILL.md)
 - [$mynt-stack:show-me-your-work](../show-me-your-work/SKILL.md)
 - [$mynt-stack:statechart](../statechart/SKILL.md)

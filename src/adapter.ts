@@ -57,10 +57,14 @@ export function detect(cwd = process.cwd(), env = process.env): Workspace {
   }
 }
 
-export function renderInstructions(workspace: Workspace, task: string) {
+export function renderInstructions(
+  workspace: Workspace,
+  task: string,
+  skillName = "mynt",
+) {
   if (!task.trim()) throw new RuntimeError("CONFIG_INVALID", "Missing task");
   return [
-    "$mynt-stack:poteto-mode",
+    "$" + skillName,
     workspace.orca
       ? "Stay in this Orca worktree and preserve the active account."
       : "Stay in this Git worktree.",
@@ -127,20 +131,22 @@ export const codex: Adapter = {
     try {
       const { root } = workspace;
       const skills = await discover("skills/list", root);
-      const skill = skills.skills.find(
-        (s: { enabled: boolean; name: string }) =>
-          s.enabled && s.name === "mynt-stack:poteto-mode",
-      );
+      const find = (name: string) =>
+        skills.skills.find(
+          (s: { enabled: boolean; name: string }) =>
+            s.enabled && s.name === name,
+        );
+      const skill = find("mynt") ?? find("mynt-stack:mynt");
       if (!skill || typeof skill.path !== "string" || !isAbsolute(skill.path))
         throw new RuntimeError(
           "UNSUPPORTED_CAPABILITY",
-          "Install or enable mynt-stack in this Codex home first",
+          "Install Mynt in this Codex home first",
         );
       const prompt =
         "Read and follow " +
         JSON.stringify(skill.path) +
         " for this task.\n" +
-        renderInstructions(workspace, task);
+        renderInstructions(workspace, task, skill.name);
       const run = spawnSync("codex", launchArgs(selection, write, prompt), {
         cwd: root,
         stdio: "inherit",
