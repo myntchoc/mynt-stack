@@ -2,10 +2,7 @@
 
 ## Report a vulnerability
 
-Use [GitHub private reporting](https://github.com/myntchoc/mynt-stack/security/advisories/new)
-when available. If the form is unavailable, open a public issue titled
-“Private security contact requested” with no technical details. Wait for a
-private channel before sharing the report. Never include live credentials,
+Use [GitHub private reporting](https://github.com/myntchoc/mynt-stack/security/advisories/new). Never post vulnerability details publicly. Never include live credentials,
 private transcripts or customer data.
 
 In private, include the affected version or commit, host and permissions,
