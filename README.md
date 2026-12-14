@@ -11,11 +11,11 @@ runs when you select it and uses your session's model and permissions.
 ## Install
 
 Use a signed-in Codex CLI with plugin support. The commands below install from
-the current `main` branch into your active Codex home. For a reproducible install,
-replace `main` with a reviewed commit SHA or published tag.
+the [v0.1.0 release](https://github.com/myntchoc/mynt-stack/releases/tag/v0.1.0)
+into your active Codex home.
 
 ```sh
-codex plugin marketplace add myntchoc/mynt-stack --ref main
+codex plugin marketplace add myntchoc/mynt-stack --ref v0.1.0
 codex plugin add mynt-stack@mynt
 ```
 
@@ -83,8 +83,11 @@ node src/cli.ts handoff 'Verified parser tests. Next check the import path.'
 
 ## Development and license
 
-Run `npm ci` and `npm run verify` from a Git checkout. See
-[contributing](CONTRIBUTING.md), [architecture](ARCHITECTURE.md),
+Run `npm ci` and `npm run verify` from a Git checkout. Verification checks
+the generated plugin, configuration, regression tests and Codex installation.
+Live model checks are optional. See the
+[evidence and validation policy](CONTRIBUTING.md#evidence-and-validation-policy),
+[architecture](ARCHITECTURE.md),
 [model policy and tested versions](PROVENANCE.md) and the [changelog](CHANGELOG.md).
 
 Released under the [MIT license](LICENSE). The bundled pstack adaptation

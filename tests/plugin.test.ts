@@ -70,6 +70,10 @@ test("explicit workflows carry scope, portable names and actual playbooks", () =
   }
   const mode = read(join(skills, "poteto-mode/SKILL.md"));
   assert.match(mode, /Inherit the active model/);
+  assert.match(
+    mode,
+    /benchmark-checklist\*\* for a concrete performance question/,
+  );
   assert.doesNotMatch(mode, /external actions .*proceed without asking/);
   const playbooks = mode.trim().split("\n").at(-1)!.slice(0, -1).split(", ");
   for (const title of playbooks) {

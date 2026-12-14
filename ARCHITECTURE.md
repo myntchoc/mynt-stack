@@ -29,5 +29,6 @@ Cursor model rules, agent tools, transcript storage and external-write permissio
    plugin, license and skill discovery in isolation.
 2. Add `src/` for routing, Codex invocation, Orca detection and handoff.
    Exercise the adapter with fixtures and the installed CLIs.
-3. Add regression tasks, gated live evaluations and CI. Record provenance,
-   safety boundaries, installation and migration. Verify the full tree.
+3. Verify the generated plugin, installation and targeted regressions in CI.
+   Keep optional live smoke tests in `scripts/live.ts` outside the launcher
+   and plugin. See the [validation policy](CONTRIBUTING.md#evidence-and-validation-policy).

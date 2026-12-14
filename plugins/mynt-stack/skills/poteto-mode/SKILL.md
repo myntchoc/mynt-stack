@@ -22,7 +22,7 @@ The remaining triggers live only here:
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
 - Before committing, inspect the diff for unnecessary edits. Before review use **no-comments**.
 - Shipping UI / IDE / CLI → verify the real surface using the project's driver.
-- A number you measured → **benchmark-checklist**.
+- Use focused regression checks and smoke tests for routine changes. Reserve **benchmark-checklist** for a concrete performance question. Label local observations and their limits.
 - PR status → the **Babysit** playbook. Landing a green stack → the **Shipping** playbook.
 - Bot review comments → judge each on its merits.
 - Long or unattended work → **show-me-your-work**.

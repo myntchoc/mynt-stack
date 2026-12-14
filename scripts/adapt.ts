@@ -50,6 +50,10 @@ Identify the user's goal and choose the narrowest matching workflow. Read the si
       )
       .replace(/## Subagents[\s\S]*?(?=\*\*Fresh subagents)/, delegates)
       .replace(
+        "- A number you measured → **benchmark-checklist**.",
+        "- Use focused regression checks and smoke tests for routine changes. Reserve **benchmark-checklist** for a concrete performance question. Label local observations and their limits.",
+      )
+      .replace(
         /^- Before commit .+$/m,
         "- Before committing, inspect the diff for unnecessary edits. Before review use **no-comments**.",
       )

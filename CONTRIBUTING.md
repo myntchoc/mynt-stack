@@ -17,6 +17,25 @@ Use a POSIX environment with Git, tar, Node 24.2+ and Codex CLI. The runtime use
    paths and private logs. Submit only work you can contribute under the
    [MIT license](LICENSE) and preserve third-party attribution.
 
+## Evidence and validation policy
+
+Prefer simple, maintainable changes that work with native Codex and Orca
+interfaces. Follow documented OpenAI guidance where it applies. Keep prompts
+shared across models unless credible evidence or a reproducible need justifies
+a specific exception.
+
+- Distinguish documented behavior, official recommendations, local observations
+  and untested assumptions. Link the primary source for each external claim.
+- Validate core behavior with configuration checks, targeted regression tests
+  and lightweight smoke tests. Describe exactly what a local check exercised.
+  Informal experiments cannot establish general performance or model rankings.
+- When citing an official benchmark, identify its published scope, methodology
+  and limitations. Keep conclusions within those bounds.
+- Keep evaluations optional and separate from the runtime and release checks.
+  Only consider a formal evaluation when a concrete performance question
+  justifies the cost. Avoid speculative optimizations, dependencies and tooling
+  for hypothetical benchmarks.
+
 ## Sync pstack
 
 1. Start with clean generated paths. Compare [UPSTREAM.md](UPSTREAM.md) to the chosen full commit in [cursor/plugins](https://github.com/cursor/plugins). Review the pstack diff, especially licensing, new agents, scripts, tools and external writes.
@@ -30,8 +49,8 @@ The plugin version comes from package.json. Update its lockfile and regenerate f
 
 1. Set the version in `package.json` and `package-lock.json`, run `npm run sync`
    and update the [changelog](CHANGELOG.md). Review the generated notice,
-   both licenses and the upstream revision. Confirm that private vulnerability
-   reporting is available on GitHub.
+   both licenses and the upstream revision. Check the reporting options in
+   [SECURITY.md](SECURITY.md) against the repository settings.
 2. In a clean checkout of the release commit, run `npm ci`, `npm audit` and
    `npm run verify`. Review the tracked files and scan the Git history for
    secrets. Confirm the Verify workflow passed on that same commit.
@@ -40,18 +59,20 @@ The plugin version comes from package.json. Update its lockfile and regenerate f
    Publish a GitHub Release with the matching changelog entry and tested
    versions. The marketplace ships from Git. Keep npm publication disabled.
 
-## Model changes
+## Model changes and optional smoke tests
 
 Use `src/catalog.json` and add dated primary evidence to [provenance](PROVENANCE.md).
-The default tests simulate model responses. Each live command runs the same two
-workflow comprehension checks per profile. Append `-- MODEL_ID EFFORT` to test
-one model.
+The default tests simulate model responses. The optional `scripts/live.ts`
+command sends two fixed questions with the relevant skill text per profile.
+It checks authentication, response handling and exact answers. It cannot
+establish coding quality or the benefit of a workflow. Append
+`-- MODEL_ID EFFORT` to check one model.
 
 - `MYNT_LIVE=codex npm run live` uses your existing ChatGPT sign-in and Codex allowance. Check `codex login status` first. Each run reports CLI token usage, including harness context. The API input count and dollar estimate are null.
 - `MYNT_LIVE=1 npm run live` uses `OPENAI_API_KEY` for billed Responses API calls. It counts inputs separately and estimates standard text costs.
 
 Both paths emit JSON lines with elapsed time, exact-answer checks and failure
-codes. Evaluate repository-level quality separately.
+codes. Neither path runs during installation, normal use or CI.
 
 The bundled statechart and PR-watcher tools retain their upstream tests and
 optional toolchains. See their skill instructions before running them.
