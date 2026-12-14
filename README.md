@@ -1,31 +1,68 @@
 # mynt-stack
 
-60 engineering skills and 22 playbooks adapted from Lauren Tan’s [pstack](UPSTREAM.md)
-for Codex, including Codex sessions in Orca.
+[![Verify](https://github.com/myntchoc/mynt-stack/actions/workflows/verify.yml/badge.svg)](https://github.com/myntchoc/mynt-stack/actions/workflows/verify.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+mynt-stack brings 60 engineering skills and 22 playbooks from Lauren Tan’s
+[pstack](UPSTREAM.md) to Codex, including Codex sessions in Orca. Choose a
+workflow to reproduce a bug, review a change, or plan a larger task. Each skill
+runs when you select it and uses your session's model and permissions.
 
 ## Install
 
-Use Codex CLI from this checkout. These commands register the local marketplace
-and install the plugin in your active Codex home.
+Use a signed-in Codex CLI with plugin support. The commands below install from
+the current `main` branch into your active Codex home. For a reproducible install,
+replace `main` with a reviewed commit SHA or published tag.
+
+```sh
+codex plugin marketplace add myntchoc/mynt-stack --ref main
+codex plugin add mynt-stack@mynt
+```
+
+Open a **new session** in the repository you want to work on. Select
+`mynt-stack:poteto-help` in the skill picker or try one of these prompts.
+
+| Goal | Prompt |
+| --- | --- |
+| Explore workflows | `$mynt-stack:poteto-help Which workflow fits a slow test suite?` |
+| Investigate a bug | `$mynt-stack:poteto-mode Reproduce the failing test, make a minimal fix and rerun it.` |
+| Review a design | `$mynt-stack:architect Review the proposed cache boundary before we implement it.` |
+
+In Orca, open the target worktree with Manual permissions and choose Codex with
+the same account home. Use the model picker to change the active model.
+Review [security boundaries](SECURITY.md) before using workflows with
+external tools. The basic plugin needs no separate API key or npm install.
+
+<details>
+<summary>Install from a local checkout, troubleshoot or uninstall</summary>
+
+From a clone or an extracted source archive, register the checkout instead of
+the Git marketplace. Keep that directory available.
 
 ```sh
 codex plugin marketplace add "$PWD"
 codex plugin add mynt-stack@mynt
 ```
 
-Open a new Codex session, select `mynt-stack:poteto-help` in the skill picker,
-or try `$mynt-stack:poteto-mode Reproduce the failing test and verify a minimal fix.`
-This checkout also enables the local plugin in trusted projects. Check for the
-namespaced skill when other pstack versions are installed.
+If the skill is missing, check `codex plugin marketplace list` and
+`codex plugin list` in the same environment. Check the `mynt-stack:` prefix
+if another pstack version is installed. See [migration](MIGRATION.md).
 
-In Orca choose Manual permissions, open the target worktree and use Codex with
-the same account home. Use the model picker to change the current session.
+To uninstall, remove the plugin and, if unused, its marketplace. Restart Codex.
+This repository also enables the plugin in its own trusted project settings.
+
+```sh
+codex plugin remove mynt-stack@mynt
+codex plugin marketplace remove mynt
+```
+</details>
 
 ## Optional launcher
 
-Use Node 24.2+ and Git. From the target repository, run these commands with
-the path to this checkout's `src/cli.ts`. These examples assume this repository
-is the target.
+The launcher previews a model choice or starts a new Codex session with
+`poteto-mode`. Use Node 24.2+, Git and a source checkout. Run these examples
+from the checkout, or use an absolute path to `src/cli.ts` from another Git
+repository to work there.
 
 ```sh
 node src/cli.ts doctor
@@ -35,12 +72,22 @@ node src/cli.ts run --write 'Fix the failing test and verify it'
 node src/cli.ts handoff 'Verified parser tests. Next check the import path.'
 ```
 
-`doctor` queries the active Codex picker. `plan` previews routing without starting
-a turn. `run` opens interactive Codex at the Git root with on-request approvals,
-read-only by default. `--write` selects workspace-write. Use `--profile routine`
-(default) or `--profile complex`, or supply `--model ID` and `--effort LEVEL`.
-The launcher reports substitutions. `handoff` prints a summary for manual transfer.
+- `doctor` lists available models. `plan` previews the route without a model turn.
+- `run` starts at the Git root with on-request approvals and read-only access.
+  Use `--write` to select workspace-write.
+- Choose `--profile routine` (default) or `--profile complex`. The launcher can
+  substitute a compatible model for `--model ID` and reports the change.
+  Use `--effort LEVEL` to require a specific reasoning level.
+- `handoff` prints JSON containing the repository path and your summary.
+  Review it before sharing.
 
-For development run `npm ci` then `npm run verify`. See [contributing](CONTRIBUTING.md),
-[architecture](ARCHITECTURE.md), [model policy and compatibility](PROVENANCE.md),
-[migration](MIGRATION.md) and [security](SECURITY.md).
+## Development and license
+
+Run `npm ci` and `npm run verify` from a Git checkout. See
+[contributing](CONTRIBUTING.md), [architecture](ARCHITECTURE.md),
+[model policy and tested versions](PROVENANCE.md) and the [changelog](CHANGELOG.md).
+
+Released under the [MIT license](LICENSE). The bundled pstack adaptation
+retains Lauren Tan’s [license](plugins/mynt-stack/LICENSE) and a
+[notice of modifications](plugins/mynt-stack/NOTICE). This is an independent
+community project.

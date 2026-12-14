@@ -16,6 +16,10 @@ import pkg from "../package.json" with { type: "json" };
 
 const upstream = "https://github.com/cursor/plugins";
 const target = "plugins/mynt-stack";
+const copyright = readFileSync("LICENSE", "utf8").match(
+  /^Copyright \(c\) .+$/m,
+)?.[0];
+assert(copyright, "Missing mynt-stack copyright notice");
 const cache = resolve(".cache/cursor.git");
 const arg = process.argv[2];
 const check = arg === "--check";
@@ -126,10 +130,9 @@ function build(sha: string) {
         $schema: original.$schema,
         name: pkg.name,
         version: pkg.version,
-        description:
-          "Engineering workflows for Codex and Orca, adapted from Lauren Tan's pstack.",
+        description: pkg.description,
         license: original.license,
-        repository: "https://github.com/myntchoc/mynt-stack",
+        repository: pkg.repository,
       },
       null,
       2,
@@ -137,7 +140,7 @@ function build(sha: string) {
   );
   writeFileSync(
     join(out, "NOTICE"),
-    `mynt-stack ${pkg.version} adapts Lauren Tan's pstack ${original.version} under MIT.\n${upstream}/tree/${sha}/pstack\nLocal changes cover Codex skill policies, agent briefs, setup, routing and authorization.\n`,
+    `mynt-stack ${pkg.version} adapts Lauren Tan's pstack ${original.version} under MIT.\n${upstream}/tree/${sha}/pstack\nLocal changes cover Codex skill policies, agent briefs, setup, routing and authorization.\n${copyright} for local changes, under the MIT terms in LICENSE.\n`,
   );
   writeFileSync(
     join(temp, "UPSTREAM.md"),

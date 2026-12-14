@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { discover } from "../src/server.ts";
+import pkg from "../package.json" with { type: "json" };
 
 const cwd = mkdtempSync(join(tmpdir(), "mynt-discovery-"));
 const env = { ...process.env, CODEX_HOME: cwd };
@@ -22,6 +23,13 @@ try {
     codex("plugin", "add", "mynt-stack@mynt", "--json"),
   );
   assert.equal(install.name, "mynt-stack");
+  assert.equal(install.version, pkg.version);
+  for (const file of ["LICENSE", "NOTICE", "plugin.json"]) {
+    assert.deepEqual(
+      readFileSync(join(install.installedPath, file)),
+      readFileSync(join("plugins/mynt-stack", file)),
+    );
+  }
   const result = await discover("skills/list", cwd, env);
   const names = result.skills
     .filter(
@@ -57,6 +65,17 @@ try {
     readFileSync("plugins/mynt-stack/skills/poteto-mode/SKILL.md", "utf8"),
   );
   console.log("Verified project instructions and installed workflow content");
+  codex("plugin", "remove", "mynt-stack@mynt");
+  codex("plugin", "marketplace", "remove", "mynt");
+  const removed = await discover("skills/list", cwd, env);
+  assert.deepEqual(removed.errors, []);
+  assert.ok(
+    !removed.skills.some(
+      (skill: { name: string; enabled: boolean }) =>
+        skill.enabled && skill.name.startsWith("mynt-stack:"),
+    ),
+  );
+  console.log("Verified uninstall in the temporary Codex home");
 } finally {
   rmSync(cwd, { recursive: true, force: true });
 }

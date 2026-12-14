@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import pkg from "../package.json" with { type: "json" };
+import lock from "../package-lock.json" with { type: "json" };
 import catalog from "../src/catalog.json" with { type: "json" };
 import market from "../.agents/plugins/marketplace.json" with { type: "json" };
 
@@ -17,8 +18,16 @@ test("portable manifest, project enablement, lineage and attribution", () => {
   );
   assert.equal(manifest.name, pkg.name);
   assert.equal(manifest.version, pkg.version);
+  assert.equal(lock.version, pkg.version);
+  assert.equal(lock.packages[""].version, pkg.version);
+  assert.equal(manifest.repository, pkg.repository);
   assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
   assert.equal(manifest.license, "MIT");
+  assert.equal(pkg.license, manifest.license);
+  assert.match(
+    read("LICENSE"),
+    /^MIT License[\s\S]*Permission is hereby granted/,
+  );
   assert.equal(market.plugins[0].name, manifest.name);
   assert.deepEqual(market.plugins[0].source, {
     source: "local",
@@ -36,7 +45,9 @@ test("portable manifest, project enablement, lineage and attribution", () => {
     /https:\/\/github.com\/cursor\/plugins\/tree\/[a-f0-9]{40}\/pstack/,
   )![0];
   const notice = read(join(root, "NOTICE"));
+  assert.ok(notice.startsWith(`${pkg.name} ${pkg.version} adapts `));
   assert.match(notice, /Lauren Tan's pstack/);
+  assert.match(notice, /Copyright \(c\) 2026 mynt-stack contributors/);
   assert.ok(notice.includes(url));
 });
 
